@@ -24,24 +24,30 @@ ENEMY = 6
 ENEMY_SIZE = 15
 ENEMY_SPEED = 0.5
 enemies = []
+wave = 1
 
-for i in range (ENEMY):
-    x = random.randint(0, width - ENEMY_SIZE)
-    y = random.randint(0, height - ENEMY_SIZE)
+enemies = spawn_enemies(ENEMY)
 
     direction = random.choice([-1,1])
     mtime = random.randint(20, 60)
     wtime = random.randint(30, 70)
 
-
-    enemies.append({'x':x, 
-                    'y':y,
-                    'hp' : 3
-                })
-
+    
 
 running = True
 clock = pygame.time.Clock()
+
+def spawn_enemies(jumlah):
+    enemies = []
+    for i in range(jumlah):
+        x = random.randint(0, width - ENEMY_SIZE)
+        y = random.randint(0, height - ENEMY_SIZE)
+        enemies.append({
+            'x': x,
+            'y': y,
+            'hp': 3 + wave   # musuh makin kuat
+        })
+    return enemies
 
 
 while running:
@@ -52,6 +58,9 @@ while running:
         if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_l:
                     attack = True   
+            if len(enemies) == 0:
+                wave += 1
+                enemies = spawn_enemies(ENEMY + wave)
     
     keys = pygame.key.get_pressed()
 
@@ -65,18 +74,18 @@ while running:
         player_y = height - player_size
     
     if attack:
-        for enemy in enemies[:]:
-            dx = enemy['x'] - player_x
-            dy = enemy['y'] - player_y
+    for enemy in enemies[:]:
+        dx = enemy['x'] - player_x
+        dy = enemy['y'] - player_y
+        distance = (dx*dx + dy*dy) ** 0.5
 
-            distance = (dx*dx + dy*dy) ** 0.5
-    
-            if distance <= attackr:
-                enemy['hp'] -= 1
+        if distance <= attackr:
+            enemy['hp'] -= 1
 
-            if enemy['hp'] <= 0:
-                enemies.remove(enemy)
-            attack = False
+        if enemy['hp'] <= 0:
+            enemies.remove(enemy)
+
+    attack = False
             
     
     
