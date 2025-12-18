@@ -26,17 +26,6 @@ ENEMY_SPEED = 0.5
 enemies = []
 wave = 1
 
-enemies = spawn_enemies(ENEMY)
-
-    direction = random.choice([-1,1])
-    mtime = random.randint(20, 60)
-    wtime = random.randint(30, 70)
-
-    
-
-running = True
-clock = pygame.time.Clock()
-
 def spawn_enemies(jumlah):
     enemies = []
     for i in range(jumlah):
@@ -45,9 +34,14 @@ def spawn_enemies(jumlah):
         enemies.append({
             'x': x,
             'y': y,
-            'hp': 3 + wave   # musuh makin kuat
+            'hp': 3 + (wave - 1) 
         })
     return enemies
+
+enemies = spawn_enemies(ENEMY)
+
+running = True
+clock = pygame.time.Clock()
 
 
 while running:
@@ -58,36 +52,30 @@ while running:
         if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_l:
                     attack = True   
-            if len(enemies) == 0:
-                wave += 1
-                enemies = spawn_enemies(ENEMY + wave)
+
+        
     
     keys = pygame.key.get_pressed()
 
-    if player_x < 0:
-        player_x = 0
-    if player_x > width - player_size:
-        player_x = width - player_size
-    if player_y < 0:
-        player_y = 0
-    if player_y > height - player_size:
-        player_y = height - player_size
-    
+    player_x = max(0, min(player_x, width - player_size))
+    player_y = max(0, min(player_y, height - player_size))
+
     if attack:
-    for enemy in enemies[:]:
-        dx = enemy['x'] - player_x
-        dy = enemy['y'] - player_y
-        distance = (dx*dx + dy*dy) ** 0.5
+        for enemy in enemies[:]:
+            dx = enemy['x'] - player_x
+            dy = enemy['y'] - player_y
+            distance = (dx*dx + dy*dy) ** 0.5
 
-        if distance <= attackr:
-            enemy['hp'] -= 1
+            if distance <= attackr:
+                enemy['hp'] -= 1
 
-        if enemy['hp'] <= 0:
-            enemies.remove(enemy)
+                if enemy['hp'] <= 0:
+                    enemies.remove(enemy)
+
+                
 
     attack = False
-            
-    
+      
     
     if keys[pygame.K_a]:
         player_x -= player_speed
@@ -97,6 +85,10 @@ while running:
         player_y -= player_speed
     if keys[pygame.K_s]:
         player_y += player_speed
+
+    if len(enemies) == 0:
+        wave += 1
+        enemies = spawn_enemies(ENEMY + wave)
     
         
 
@@ -106,9 +98,10 @@ while running:
 
     
 
-    for ENEMY in enemies:
-            pygame.draw.circle(screen, enemy_color, (int(ENEMY['x']), int(ENEMY['y'])), ENEMY_SIZE)
+    for enemy in enemies:
+            pygame.draw.circle(screen, enemy_color, (int(enemy['x']), int(enemy['y'])), ENEMY_SIZE)
 
+    
 
 
 
