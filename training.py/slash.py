@@ -9,38 +9,67 @@ Versi ini sengaja berisi beberapa TODO agar kamu bisa mengerjakannya sendiri.
 """
 
 import pygame
+import math
 from typing import List
 
 
 def create_slash_rect(player_center, facing, attack_range=80, thickness=20, lifespan=6, damage=1):
-    """Buat slash sederhana sebagai sebuah Rect.
+    cx, cy = player_center
+    half_t = thickness // 2
 
-    Kembalian: {'rect': Rect, 'age': 0, 'lifespan': int, 'damage': int}
-    Kamu boleh ubah struktur ini sesuai kebutuhan.
-    """
-    px, py = player_center
-    # arah: (1,0)=kanan, (-1,0)=kiri, (0,-1)=atas, (0,1)=bawah
-    if facing == (1, 0) or facing == [1, 0]:
-        rect = pygame.Rect(px, py - thickness//2, attack_range, thickness)
-    elif facing == (-1, 0) or facing == [-1, 0]:
-        rect = pygame.Rect(px - attack_range, py - thickness//2, attack_range, thickness)
-    elif facing == (0, -1) or facing == [0, -1]:
-        rect = pygame.Rect(px - thickness//2, py - attack_range, thickness, attack_range)
-    else:
-        rect = pygame.Rect(px - thickness//2, py, thickness, attack_range)
+    if facing == (1, 0):  # kanan
+        rect = pygame.Rect(
+            cx,
+            cy - half_t,
+            attack_range,
+            thickness
+        )
 
-    return {'rect': rect, 'age': 0, 'lifespan': lifespan, 'damage': damage}
+    elif facing == (-1, 0):  # kiri
+        rect = pygame.Rect(
+            cx - attack_range,
+            cy - half_t,
+            attack_range,
+            thickness
+        )
+
+    elif facing == (0, -1):  # atas
+        rect = pygame.Rect(
+            cx - half_t,
+            cy - attack_range,
+            thickness,
+            attack_range
+        )
+
+    else:  # bawah
+        rect = pygame.Rect(
+            cx - half_t,
+            cy,
+            thickness,
+            attack_range
+        )
+
+    return {
+        'rect': rect,
+        'age': 0,
+        'lifespan': lifespan,
+        'damage': damage
+    }
 
 
-def should_hit(slash: dict, enemy: dict) -> bool:
-    """Tentukan apakah `enemy` kena oleh `slash`.
 
-    Saat ini fungsi default menggunakan collidepoint (sederhana).
-    Silakan ubah ke pendekatan jarak+sudut sebagai latihan.
-    """
-    # Versi sederhana (boleh dikosongkan jika mau untuk latihan):
-    rx = slash['rect']
-    return rx.collidepoint(int(enemy['x']), int(enemy['y']))
+def should_hit(slash, enemy, radius=80): 
+   
+    px, py = slash['rect'].center
+    dx = enemy['x'] - px
+    dy = enemy ['y'] - py
+
+    distance = math.hypot(dx, dy)
+
+    if distance > radius:
+        return False
+    
+    return True
 
 
 def update_slashes(slashes: List[dict], enemies: List[dict]):
@@ -62,14 +91,18 @@ def update_slashes(slashes: List[dict], enemies: List[dict]):
             slashes.remove(sl)
 
 
-def draw_slashes(surface, slashes: List[dict], color=(255, 200, 100)):
-    """Gambar setiap slash.
-
-    TODO: ubah agar fading berdasarkan sl['age'] atau gambar outline.
-    Contoh (opsional): buat Surface dengan SRCALPHA lalu ubah alpha.
-    """
+def draw_slashes(surface, slashes, color=(255, 200, 100)):
+    
     for sl in slashes:
-        pygame.draw.rect(surface, color, sl['rect'])
+        
+        
+        alpha = int(255 * (1 - sl['age'] / sl['lifespan'] ))
+        alpha = max(0, min(255, alpha))
+
+        slash_surf = pygame.Surface(sl['rect'].size, pygame.SRCALPHA)
+        slash_surf.fill((*color, alpha))
+
+        surface.blit(slash_surf, sl['rect'].topleft)
 
 
 # TODO: latihan untukmu — implementasikan fungsi ini untuk mengganti
