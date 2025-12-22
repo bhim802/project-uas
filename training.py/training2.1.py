@@ -92,8 +92,6 @@ def draw(screen, player_x, player_y, enemies):
     pygame.display.flip()
 
 
-# ================== MAIN LOOP ==================
-
 enemies = spawn_enemies(ENEMY_COUNT)
 running = True
 
