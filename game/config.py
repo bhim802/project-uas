@@ -1,0 +1,18 @@
+WIDTH, HEIGHT = 800, 600
+FPS = 60
+
+PLAYER_SIZE = 80
+PLAYER_SPEED = 6
+PLAYER_HP = 100
+
+NORMAL_ATTACK_RANGE = 70
+BOSS_ATTACK_RANGE = 110
+
+# Attack cooldown in milliseconds (100 ms = spammy)
+ATTACK_COOLDOWN = 100
+
+INVINCIBILITY_DURATION = 1000
+VISUAL_FEEDBACK_DURATION = 100
+
+# Visual scaling for player sprite relative to PLAYER_SIZE (1.0 = same size)
+PLAYER_SPRITE_SCALE = 10
